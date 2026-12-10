@@ -1,0 +1,49 @@
+---
+title: "Biostat"
+author: "Matthias"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r data exploration}
+library("ggplot2")
+data <- read.table("Data1.txt", header = TRUE)
+
+plot <- ggplot(data, aes(x = exp, y = mt, color = cd)) +
+  geom_boxplot() +
+  geom_jitter()
+plot
+
+plot2 <- ggplot(data, aes(x = cd, y = mt, color = cd)) +
+  geom_point() +
+  geom_smooth(method = lm) + 
+  facet_wrap(~exp)
+plot2
+
+plot3 <- ggplot(data, aes(x = mt, color = cd)) +
+  geom_bar() +
+  facet_wrap(~exp)
+plot3
+
+plot4 <- ggplot(data, aes(x = cd, y = mt, group = exp)) +
+  geom_point(aes(colour = factor(pop))) +
+  geom_smooth(aes(group = pop, color = exp),method = lm)
+plot4 # best graph --> population lines in different facets --> maybe on top of each other
+
+plot5 <- ggplot(data, aes(x = cd, y = mt)) +
+  geom_point(aes(colour = factor(pop))) +
+  geom_smooth(aes(group = exp), method = lm) +
+  facet_wrap(~pop)
+plot5
+```
+
+```{r fitting model}
+# GLMM best model
+library("lme4")
+library("lmerTest")
+data$pop <- factor(data$pop) # convert numerical variable to discrete one
+model <- lmer(mt ~ cd + pop + exp + cd*exp + pop*exp + (1|pop:exp) + (0 + cd|pop:exp), data = data)
+summary(model)
+anova(model, ddf="Satterthwaite", type=3)
+model2
+```
